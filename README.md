@@ -88,6 +88,30 @@ NOTES.md                                    -- verification working notes
 LICENSE                                     -- MIT
 ```
 
+## Relation to OpenAI's own formalization
+
+OpenAI has published its own Lean formalization, written by GPT-5.6:
+[openai/cdc-lean](https://github.com/openai/cdc-lean) — whose second pass is
+**unconditional** (it formalizes the Kilpatrick–Jaeger 8-flow theorem via
+Nash-Williams + Tutte; endpoint `CDCLean.cycleDoubleCover_of_bridgeless`, Lean v4.31.0).
+This repository is an **independent** verification: a different AI system, a different
+encoding (darts + a loopless involution), a scope-precise conditional core, and an
+executable exact-arithmetic battery that a formalization does not provide. Two independent
+formalizations of the same announced proof cross-validate each other; readers wanting the
+unconditional statement should check both.
+
+## Comparator / trust surface
+
+Following the community practice ([comparator](https://comparator.live.lean-lang.org/),
+[lean-eval](https://github.com/leanprover/lean-eval)): the entire claim is readable in ONE
+file, [`lean/Challenge.lean`](lean/Challenge.lean) (the two theorem statements with `sorry`,
+plus their ~30-line vocabulary); [`lean/Solution.lean`](lean/Solution.lean) bridges them to
+the proofs in `CDCCore.lean`; [`lean/config.json`](lean/config.json) lists the theorem names
+and the permitted axioms (`propext, Classical.choice, Quot.sound`). Machine-readable
+metadata: [`formalization.yaml`](formalization.yaml). You trust the statement by reading
+one file and the proof by running one command — no need to run any other code from this
+repository.
+
 ## Statement of AI use
 
 This verification was itself performed by an AI research system: the line-by-line reading,

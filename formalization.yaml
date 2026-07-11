@@ -1,0 +1,33 @@
+# formalization.yaml -- machine-readable metadata for this formalization (community standard
+# per the Lean Zulip #formalization.yaml discussions; fields self-describing).
+title: >
+  Machine-checked verification of the core of the OpenAI proof of the
+  Cycle Double Cover Conjecture
+authors:
+  - Jori Kokkonen (direction, responsibility)
+ai_assistance: >
+  The formalization, the executable battery, and the note were produced by Claude Fable 5
+  (Anthropic) operating as the coordinating agent of the author's research program.
+statement_informal: >
+  The novel content of the OpenAI CDC proof (2026-07-10): every nowhere-zero F2^3
+  vertex-flow on a finite loopless cubic multigraph (dart encoding) admits an
+  edge-consistent assignment of 2-element label sets in which every element appears zero
+  or two times at each vertex; hence even-subgraph classes covering every edge exactly
+  twice. Conditional on the classical inputs (cubic reduction; the Kilpatrick-Jaeger
+  8-flow theorem, consumed as hypotheses; even-subgraph cycle decomposition).
+main_theorems:
+  - CDCCore.system_solvable
+  - CDCCore.cdc_core
+trust_surface: lean/Challenge.lean
+axioms: [propext, Classical.choice, Quot.sound]
+sorry_free: true
+native_decide: false
+toolchain: leanprover/lean4:v4.30.0
+mathlib: v4.30.0 (manifest rev c5ea00351c28e24afc9f0f84379aa41082b1188f)
+related:
+  - "OpenAI's own formalization (unconditional, incl. the 8-flow theorem): https://github.com/openai/cdc-lean"
+  - "The announced proof: https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_proof.pdf"
+verification_extras: >
+  python/cdc_stress.py: an independent exact-arithmetic implementation of the construction,
+  270/270 verified cycle double covers on Petersen, flower snarks J5/J7, Blanusa-1,
+  parallel-edge multigraphs, and random cubic bridgeless graphs.

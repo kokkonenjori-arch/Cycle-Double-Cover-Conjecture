@@ -1,0 +1,14 @@
+{
+  "challenge": "Challenge.lean",
+  "solution": "Solution.lean",
+  "theorems": [
+    "system_solvable",
+    "cdc_core"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "note": "Prepared following the leanprover/lean-eval + frenzymath/Anderson-Conjecture comparator pattern; validate field names against the comparator release you run."
+}
