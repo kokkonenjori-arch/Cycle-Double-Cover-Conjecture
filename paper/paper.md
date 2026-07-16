@@ -29,7 +29,7 @@ cycles), the Cycle Double Cover Conjecture is a theorem.
 
 A *cycle double cover* of a graph is a multiset of cycles in which every edge occurs exactly
 twice. The conjecture that every finite bridgeless loopless multigraph has one was posed by
-Tutte, by Itai and Rodeh, by Szekeres, and by Seymour, and has been open for roughly fifty
+Tutte, by Itai and Rodeh [10], by Szekeres [8], and by Seymour [7], and has been open for roughly fifty
 years; see Jaeger's survey [3]. On 2026-07-10 OpenAI released a three-page proof [1], with a
 statement that the mathematics is entirely due to its GPT-5.6 Sol Ultra system, together
 with the orchestration prompt used to produce it [2].
@@ -65,7 +65,7 @@ paper invokes them.
 
 ## 2. The formalization
 
-The formalization (`CDCCore.lean`, included in the artifacts) is built on Lean 4 and Mathlib
+The formalization (`CDCCore.lean`, included in the artifacts) is built on Lean 4 and Mathlib [9]
 and was checked against Mathlib for Lean v4.30.0. All seven theorems report axioms
 `[propext, Classical.choice, Quot.sound]` only (the standard Lean/Mathlib base); there are
 no `sorry`s, no custom axioms, and no use of `native_decide` (the two finite lemmas are

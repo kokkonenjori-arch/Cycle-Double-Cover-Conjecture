@@ -23,6 +23,25 @@
 \usepackage{geometry}
 \geometry{margin=1in}
 
+% The two Lean listings below (Sec. 2.3) contain mathematical symbols (sigma,
+% forall, exists, ...). Two rendering defects were found and fixed here,
+% verified by rebuilding and inspecting the PDF at high resolution:
+%  (1) raw Unicode symbols placed directly in the listing source are dropped
+%      by the default monospace font under tectonic's Unicode engine
+%      ("Missing character" warnings; the glyphs silently vanish from the
+%      compiled PDF) -- confirmed by rendering the affected page and by
+%      extracting its text layer;
+%  (2) even after swapping in a Unicode-complete monospace font, the
+%      `listings` package's own character scanner visibly reorders a Unicode
+%      symbol relative to an immediately adjacent parenthesis (e.g. the
+%      source "(\sigma : Dart V" rendered as "\sigma( : Dart V" -- confirmed
+%      by rendering the page at 600dpi), independent of any literate table.
+% The robust fix (standard practice for embedding math in `listings`, and
+% verified to reproduce the source order exactly) is `escapeinside`: each
+% symbol is written as a delimited LaTeX math escape in the listing source
+% below, so `listings` never scans the raw glyph at all. This needs no extra
+% font, so the ordinary \ttfamily (Latin Modern Mono) is kept in both engine
+% branches.
 \lstdefinelanguage{lean}{
   keywords={theorem,def,fun,let,have,by,exact,intro,rw,simp,decide,funext,
     obtain,refine,show,calc,classical,abbrev,namespace,end,import,variable},
@@ -30,11 +49,7 @@
 }
 \lstset{basicstyle=\ttfamily\small, breaklines=true, columns=fullflexible,
   keepspaces=true, frame=single, framerule=0.3pt, xleftmargin=1em,
-  literate={σ}{{$\sigma$}}1 {∀}{{$\forall$}}1 {∃}{{$\exists$}}1
-    {≠}{{$\neq$}}1 {∈}{{$\in$}}1 {→}{{$\to$}}1 {∧}{{$\wedge$}}1
-    {∨}{{$\vee$}}1 {≤}{{$\le$}}1 {×}{{$\times$}}1 {Γ}{{$\Gamma$}}1
-    {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1 {ₗ}{{$_l$}}1 {↦}{{$\mapsto$}}1
-}
+  escapeinside={(@}{@)}}
 
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\GG}{\Gamma}
@@ -73,7 +88,8 @@ Conjecture is a theorem.
 
 A \emph{cycle double cover} of a graph is a multiset of cycles in which every edge occurs
 exactly twice. The conjecture that every finite bridgeless loopless multigraph has one was
-posed by Tutte, by Itai and Rodeh, by Szekeres, and by Seymour, and has been open for
+posed by Tutte, by Itai and Rodeh~\cite{itairodeh}, by Szekeres~\cite{szekeres}, and by
+Seymour~\cite{seymour}, and has been open for
 roughly fifty years; see Jaeger's survey~\cite{jaeger-survey}. On 2026-07-10 OpenAI
 released a three-page proof~\cite{openai-proof}, with a statement that the mathematics is
 entirely due to its GPT-5.6 Sol Ultra system, together with the orchestration prompt used
@@ -115,7 +131,7 @@ the form the paper invokes them.
 \section{The formalization}
 
 The formalization (\texttt{CDCCore.lean}, included in the artifacts) is built on Lean~4 and
-Mathlib and was checked against Mathlib for Lean v4.30.0. All seven theorems report axioms
+Mathlib~\cite{mathlib} and was checked against Mathlib for Lean v4.30.0. All seven theorems report axioms
 \texttt{[propext, Classical.choice, Quot.sound]} only (the standard Lean/Mathlib base);
 there are no \texttt{sorry}s, no custom axioms, and no use of \texttt{native\_decide} (the
 two finite lemmas are checked by the Lean \emph{kernel's} evaluator, not by compiled native
@@ -160,12 +176,12 @@ $\{T{+}x_0,\,T{+}x_0{+}x_1\}$, $\{T,\,T{+}(x_0{+}x_1)\}$ containing $s$ is 0 or 
 The solvability of the consistency system is formalized as:
 
 \begin{lstlisting}[language=lean]
-theorem system_solvable (σ : Dart V → Dart V)
-    (hinv : ∀ d, σ (σ d) = d) (hloop : ∀ d, (σ d).1 ≠ d.1)
-    (f : Dart V → G3) (hσf : ∀ d, f (σ d) = f d) (hnz : ∀ d, f d ≠ 0)
-    (hflow : ∀ v : V, f (v, 0) + f (v, 1) + f (v, 2) = 0) :
-    ∃ t : V → G3, ∀ d : Dart V,
-      t d.1 + t (σ d).1 + (gval f d + gval f (σ d)) ∈ ({0, f d} : Set G3)
+theorem system_solvable ((@$\sigma$@) : Dart V (@$\to$@) Dart V)
+    (hinv : (@$\forall$@) d, (@$\sigma$@) ((@$\sigma$@) d) = d) (hloop : (@$\forall$@) d, ((@$\sigma$@) d).1 (@$\neq$@) d.1)
+    (f : Dart V (@$\to$@) G3) (h(@$\sigma$@)f : (@$\forall$@) d, f ((@$\sigma$@) d) = f d) (hnz : (@$\forall$@) d, f d (@$\neq$@) 0)
+    (hflow : (@$\forall$@) v : V, f (v, 0) + f (v, 1) + f (v, 2) = 0) :
+    (@$\exists$@) t : V (@$\to$@) G3, (@$\forall$@) d : Dart V,
+      t d.1 + t ((@$\sigma$@) d).1 + (gval f d + gval f ((@$\sigma$@) d)) (@$\in$@) ({0, f d} : Set G3)
 \end{lstlisting}
 
 The proof follows the paper: if the target vector is not in the range of the relevant
@@ -180,15 +196,15 @@ involution $\sigma$. Contradiction.
 The packaged theorem then delivers the proof's deliverable:
 
 \begin{lstlisting}[language=lean]
-theorem cdc_core (σ : Dart V → Dart V)
-    (hinv : ∀ d, σ (σ d) = d) (hloop : ∀ d, (σ d).1 ≠ d.1)
-    (f : Dart V → G3) (hσf : ∀ d, f (σ d) = f d) (hnz : ∀ d, f d ≠ 0)
-    (hflow : ∀ v : V, f (v, 0) + f (v, 1) + f (v, 2) = 0) :
-    ∃ P : Dart V → Finset G3,
-      (∀ d, P (σ d) = P d) ∧ (∀ d, (P d).card = 2) ∧
-      (∀ (v : V) (s : G3),
-        (Finset.univ.filter fun i : Fin 3 => s ∈ P (v, i)).card = 0 ∨
-        (Finset.univ.filter fun i : Fin 3 => s ∈ P (v, i)).card = 2)
+theorem cdc_core ((@$\sigma$@) : Dart V (@$\to$@) Dart V)
+    (hinv : (@$\forall$@) d, (@$\sigma$@) ((@$\sigma$@) d) = d) (hloop : (@$\forall$@) d, ((@$\sigma$@) d).1 (@$\neq$@) d.1)
+    (f : Dart V (@$\to$@) G3) (h(@$\sigma$@)f : (@$\forall$@) d, f ((@$\sigma$@) d) = f d) (hnz : (@$\forall$@) d, f d (@$\neq$@) 0)
+    (hflow : (@$\forall$@) v : V, f (v, 0) + f (v, 1) + f (v, 2) = 0) :
+    (@$\exists$@) P : Dart V (@$\to$@) Finset G3,
+      ((@$\forall$@) d, P ((@$\sigma$@) d) = P d) (@$\wedge$@) ((@$\forall$@) d, (P d).card = 2) (@$\wedge$@)
+      ((@$\forall$@) (v : V) (s : G3),
+        (Finset.univ.filter fun i : Fin 3 => s (@$\in$@) P (v, i)).card = 0 (@$\vee$@)
+        (Finset.univ.filter fun i : Fin 3 => s (@$\in$@) P (v, i)).card = 2)
 \end{lstlisting}
 
 Read through the dart/edge dictionary, the three conjuncts say precisely: the set
@@ -290,6 +306,9 @@ exact-arithmetic battery that any reader can re-run.
   Topics}, Academic Press, 1979, 341--355.
 \bibitem{szekeres} G.~Szekeres. Polyhedral decompositions of cubic graphs. \emph{Bull.\
   Austral.\ Math.\ Soc.}\ 8 (1973), 367--387.
+\bibitem{itairodeh} A.~Itai and M.~Rodeh. Covering a graph by circuits. In:
+  \emph{Automata, Languages and Programming (ICALP 1978)}, Lecture Notes in Computer
+  Science 62, Springer, 1978, 289--299.
 \bibitem{mathlib} The Mathlib Community. The Lean mathematical library. \emph{CPP 2020};
   and the Lean~4 theorem prover, \url{https://leanprover.github.io}.
 \end{thebibliography}
